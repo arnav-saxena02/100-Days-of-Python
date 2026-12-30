@@ -1,0 +1,57 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Day 10 · Arnav's Calculator</title>
+<style>
+body{background:#111514;color:#e1ebe5;font:17px/1.55 monospace;margin:5vw auto;padding:0 5vw;max-width:980px}
+header,form{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header{justify-content:space-between;border-bottom:1px solid #34433c;padding-bottom:16px;color:#9bb2a8;font-size:14px}
+button,input{font:inherit;border-radius:6px;padding:8px 16px;border:1px solid #496a5a;background:#192820;color:#92ffbf}button{cursor:pointer}button:hover,#run{background:#88f9b1;color:#112219}
+pre{font:clamp(4px,1.42vw,16px)/1.25 monospace;color:#88f9b1;overflow:auto;margin:3em 0}#history{white-space:pre-wrap;overflow-wrap:anywhere;color:#b0c2b9}form{margin:18px 0}input{min-width:80px;width:10ch;flex:1;max-width:250px}#choices{display:flex;gap:8px}#msg{color:#ffc286}
+</style>
+<header>ARNAV SAXENA / DAY 10 <button id=run>▶ Run</button></header>
+<pre aria-label="Calculator">
+ _____________________
+|  _________________  |
+| | Pythonista   0. | |  .----------------.  .----------------.  .----------------.  .----------------. 
+| |_________________| | | .--------------. || .--------------. || .--------------. || .--------------. |
+|  ___ ___ ___   ___  | | |     ______   | || |      __      | || |   _____      | || |     ______   | |
+| | 7 | 8 | 9 | | + | | | |   .' ___  |  | || |     /  \     | || |  |_   _|     | || |   .' ___  |  | |
+| |___|___|___| |___| | | |  / .'   \_|  | || |    / /\ \    | || |    | |       | || |  / .'   \_|  | |
+| | 4 | 5 | 6 | | - | | | |  | |         | || |   / ____ \   | || |    | |   _   | || |  | |         | |
+| |___|___|___| |___| | | |  \ `.___.'\  | || | _/ /    \ \_ | || |   _| |__/ |  | || |  \ `.___.'\  | |
+| | 1 | 2 | 3 | | x | | | |   `._____.'  | || ||____|  |____|| || |  |________|  | || |   `._____.'  | |
+| |___|___|___| |___| | | |              | || |              | || |              | || |              | |
+| | . | 0 | = | | / | | | '--------------' || '--------------' || '--------------' || '--------------' |
+| |___|___|___| |___| |  '----------------'  '----------------'  '----------------'  '----------------' 
+|_____________________|
+</pre>
+<div id=history aria-live=polite></div>
+<form><label for=num>Click Run to start your calculator.</label><input id=num autocomplete=off hidden><button hidden>Enter</button></form>
+<div id=choices></div><p id=msg role=alert></p>
+<script>
+const get=s=>document.querySelector(s), field=get('input'),log=get('#history'),menu=get('#choices'),msg=get('#msg')
+let a,op,step
+function ask(i){
+ step=i;msg.textContent='';menu.replaceChildren()
+ get('label').textContent=["What's the first number?","Choose an operation","What's the second number?",'Continue with '+a+'?'][i]
+ field.value='';field.hidden=get('form button').hidden=i%2===1
+ if(!field.hidden)field.focus()
+ for(const v of i===1?['+','-','*','/']:i===3?['Yes','No']:[]){
+ const b=document.createElement('button');b.textContent=v;b.onclick=()=>choose(v);menu.append(b)}
+ menu.firstChild?.focus()
+}
+function choose(v){
+ if(step===1){op=v;ask(2)}
+ else if(v==='Yes')ask(1)
+ else start()
+}
+function start(){a=op=undefined;log.textContent='';get('#run').textContent='↻ Restart';ask(0)}
+get('#run').onclick=start
+get('form').onsubmit=e=>{
+ e.preventDefault();const n=Number(field.value)
+ if(!field.value.trim()||!Number.isFinite(n)){msg.textContent='Enter a valid number.';return}
+ if(step===0){a=n;ask(1);return}
+ if(op==='/'&&n===0){msg.textContent='Cannot divide by zero. Try another number.';return}
+ const r=op==='+'?a+n:op==='-'?a-n:op==='*'?a*n:a/n
+ if(!Number.isFinite(r)){msg.textContent='Result too large. Try a smaller calculation.';return}
+ log.textContent+=a+' '+op+' '+n+' = '+r+'\n';a=r;ask(3)
+}
+document.onkeydown=e=>{if(step===1&&['+','-','*','/'].includes(e.key)){e.preventDefault();choose(e.key)}}
+</script></html>
